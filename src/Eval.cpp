@@ -464,6 +464,7 @@ int getCenterEval(const Board& board) {
             Square sq = bb.pop();
             atk = centerMask & getAttacks(board, sq, type, c);
             score += atk.count();
+            coefs[399] += atk.count();
         }
     }
     c = Color::BLACK;
@@ -475,6 +476,7 @@ int getCenterEval(const Board& board) {
             Square sq = bb.pop();
             atk = centerMask & getAttacks(board, sq, type, c);
             score -= atk.count();
+            coefs[399] -= atk.count();
         }
     }
 
