@@ -249,13 +249,13 @@ int evalPawns(Board &board) {
 
 int evalSquarePSQT(int sq, PieceType type, double egweight) {
 
-    switch (type) {
-        case PAWN:   return (int)((1.0 - egweight) * PAWN_TABLE[sq] + egweight * PAWN_ENDGAME_TABLE[sq]);
-        case KNIGHT: return KNIGHT_TABLE[sq];
-        case BISHOP: return BISHOP_TABLE[sq];
-        case ROOK:   return ROOK_TABLE[sq];
-        case QUEEN:  return QUEEN_TABLE[sq];
-        case KING:   return (int)((1.0 - egweight) * KING_TABLE[sq] + egweight * KING_ENDGAME_TABLE[sq]);
+    switch (type.internal()) {
+        case PieceType::PAWN:   return (int)((1.0 - egweight) * PAWN_TABLE[sq] + egweight * PAWN_ENDGAME_TABLE[sq]); break;
+        case PieceType::KNIGHT: return KNIGHT_TABLE[sq]; break;
+        case PieceType::BISHOP: return BISHOP_TABLE[sq]; break;
+        case PieceType::ROOK:   return ROOK_TABLE[sq]; break;
+        case PieceType::QUEEN:  return QUEEN_TABLE[sq]; break;
+        case PieceType::KING:   return (int)((1.0 - egweight) * KING_TABLE[sq] + egweight * KING_ENDGAME_TABLE[sq]); break;
         default:     return 0;
     }
 }
@@ -272,6 +272,18 @@ int returnPSQT(const Board& board, PieceType type, double egweight) {
         while (bb) {
             int index = bb.pop();
             score += (i == 0) ? evalSquarePSQT(index, type, egweight) : -evalSquarePSQT(mirror(index), type, egweight);
+            int s = (i == 0) ? index : mirror(index);
+            int a = (i == 0) ? 1 : -1;
+            switch (type.internal()) {
+                case PieceType::PAWN: coefs[5+s] += a; break;
+                case PieceType::KNIGHT: coefs[69+s] += a; break;
+                case PieceType::BISHOP: coefs[133+s] += a; break;
+                case PieceType::ROOK: coefs[197+s] += a; break;
+                case PieceType::QUEEN: coefs[261+s] += a; break;
+                case PieceType::KING: coefs[325+s] += a; break;
+                default:
+                    break;
+            }
         }
         bb = board.pieces(type, Color::BLACK);
     }
