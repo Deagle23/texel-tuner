@@ -34,6 +34,7 @@ static void add2List(parameters_t& params, const int* l, const int* m, const int
 static void printParam(const std::string name, const parameters_t& param, const int& i) {
     std::cout << name << " middlegame param: " << static_cast<int>(param[i][0]) << "\n";
     std::cout << name << " endgame param: " << static_cast<int>(param[i][1]) << "\n";
+    std::cout << name << " combined params: [" << static_cast<int>(param[i][0]) << ", " << static_cast<int>(param[i][1]) << "]\n";
 }
 
 static void printList(const parameters_t& param, const int& start, const int& size, const int& phase) {
@@ -47,9 +48,21 @@ static void printList(const parameters_t& param, const int& start, const int& si
     std::cout << "]\n";
 } 
 
+static void print2List(const parameters_t& param, const int& start, const int& size) {
+    std::cout << "[";
+    for (int i=0;i<8;i++) {
+        for (int j=0;j<8;j++) {
+            std::cout << "["<< static_cast<int>(param[start + i * 8 + j][0]) << "," << static_cast<int>(param[start + i * 8 + j][1]) << "]";
+        }
+        std::cout << "\n";
+    }
+    std::cout << "]\n";
+}
+
 static void printParamList(const std::string name, const parameters_t& param, const int& i, const int& size=64) {
     std::cout << name << " middlegame param: \n"; printList(param, i, size, 0);
-    std::cout << name << " endgame param: \n"; printList(param,i, size, 1);
+    std::cout << name << " endgame param: \n"; printList(param, i, size, 1);
+    std::cout << name << " combined params: \n"; print2List(param, i, size);
 }
 
 class EvalClass {
