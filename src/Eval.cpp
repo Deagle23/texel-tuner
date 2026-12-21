@@ -6,12 +6,13 @@
 #define CHESS_NO_EXCEPTIONS
 #include "./external/chess.hpp"
 #include <iostream>
-#include "./TT.hpp"
 
 //install ./bin/UCIWrapper ../cutechess/bots/Newbot2
 
+coefficients_t coefs = coefficients_t(401);
 
 using namespace chess;
+using U64 = uint64_t;
 
 const int PAWN_VALUE = 100;
 const int KNIGHT_VALUE = 300;
@@ -126,9 +127,6 @@ const int KING_ENDGAME_TABLE[64] = {
 
 
 
-//Pawn stuff
-const int PAWN_CACHE_SIZE = 8;
-TT pawnCache = TT(PAWN_CACHE_SIZE);
 
 //Attack caches
 Bitboard sqToAttacks[64];
@@ -189,6 +187,7 @@ int evalStackedPawns(const Board& board, uint64_t& whitePawns, uint64_t& blackPa
             //Note: we don't need to flip the board for black, as we're just counting the amount of pawns in a file
             count = countBits(pawns);
             score += (c == 0) ? count : -count;
+            coefs[398] += count;
         }
     }
     return score * -STACKED_PENALTY;
@@ -222,9 +221,11 @@ int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns
             switch (a) {
                 case 0:
                     score += ((frontMask & blackPawns) == 0) * PASSED_PAWN_BONUS;
+                    ++coefs[397];
                     break;
                 case 1:
                     score -= (((frontMask & whitePawns) ^ 56) == 0) * PASSED_PAWN_BONUS;
+                    ++coefs[397];
                     break;
             }
         }
@@ -517,19 +518,8 @@ int evalBoard(chess::Board& board) {
     score += getCenterEval(board) * CENTRE_BONUS;
 
     //Calculate pawn thingies
-    U64 pawnHash = board.getPawnHashes();
-    // std::cout << pawnHash;
-    // std::cout << board.getPawnHashes();
-    TTEntry* entry = pawnCache.probeEntry(pawnHash);
     int pawnScore;
-    
-    if (entry == nullptr) {
-        pawnScore = evalPawns(board);
-        pawnCache.addEntry(TTEntry(pawnHash, Move::NULL_MOVE, 0, pawnScore, NodeType::EXACT));
-    } else {
-        pawnScore = entry->score;
-        //std::cout << "Cache hit";
-    }
+    pawnScore = evalPawns(board);
         
 
 

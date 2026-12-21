@@ -3,7 +3,7 @@
 #include <array>
 #define TAPERED 1
 
-#include "./Eval.hpp"
+#include "./Eval.cpp"
 #include "./base.h"
 
 
@@ -65,17 +65,17 @@ class EvalClass {
             push2Back(params, QUEEN_MB[0], QUEEN_MB[1]); //393
             push2Back(params, KING_MB[0], KING_MB[1]); //394
             //Mobility misc
-            pushBack(params, KING_SLIDING_MB); //332
-            pushBack(params, OTHER_SIDE_MOBILITY_BONUS); //395
+            pushBack(params, KING_SLIDING_MB); //395
+            pushBack(params, OTHER_SIDE_MOBILITY_BONUS); //396
 
             //Pawn eval
-            pushBack(params, PASSED_PAWN_BONUS); //396
-            pushBack(params, STACKED_PENALTY); //397
+            pushBack(params, PASSED_PAWN_BONUS); //397
+            pushBack(params, STACKED_PENALTY); //398
 
             //Misc
-            pushBack(params, CENTRE_BONUS); //398
-            pushBack(params, TEMPO_BONUS); //399
-            pushBack(params, CONTEMPT); //400
+            pushBack(params, CENTRE_BONUS); //399
+            pushBack(params, TEMPO_BONUS); //400
+            pushBack(params, CONTEMPT); //401
 
             return params;
         };
