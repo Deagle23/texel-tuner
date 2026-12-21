@@ -1,4 +1,5 @@
 #pragma once
+#include "base.h"
 #include <cstdint>
 #include <sys/types.h>
 #include <unordered_map>
