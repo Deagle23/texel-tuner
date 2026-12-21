@@ -53,6 +53,9 @@ static void print2List(const parameters_t& param, const int& start, const int& s
     for (int i=0;i<8;i++) {
         for (int j=0;j<8;j++) {
             std::cout << "["<< static_cast<int>(param[start + i * 8 + j][0]) << "," << static_cast<int>(param[start + i * 8 + j][1]) << "]";
+            if (j != 7) {
+                std::cout << ", ";
+            }
         }
         std::cout << "\n";
     }
