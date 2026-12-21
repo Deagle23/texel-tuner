@@ -221,11 +221,11 @@ int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns
             switch (a) {
                 case 0:
                     score += ((frontMask & blackPawns) == 0) * PASSED_PAWN_BONUS;
-                    ++coefs[397];
+                    if ((frontMask & blackPawns) == 0) ++coefs[397];
                     break;
                 case 1:
                     score -= (((frontMask & whitePawns) ^ 56) == 0) * PASSED_PAWN_BONUS;
-                    ++coefs[397];
+                    if ((frontMask & whitePawns) == 0) --coefs[397];
                     break;
             }
         }
@@ -307,37 +307,43 @@ int calculatePieceColourMobility(const Board& board, const PieceType& piece, con
             case PieceType::PAWN:
                 moves = attacks::pawn(colour, sq.index());
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[389] += a * moves.count();
                 break;
             case PieceType::KNIGHT:
                 moves = attacks::knight(sq);
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[390] += a * moves.count();
                 break;
             case PieceType::BISHOP:
                 moves = attacks::bishop(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[391] += a * moves.count();
                 break;
             case PieceType::ROOK:
                 moves = attacks::rook(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[392] += a * moves.count();
                 break;
             case PieceType::QUEEN:
                 moves = attacks::queen(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[393] += a * moves.count();
                 break;
             case PieceType::KING:
                 moves = attacks::king(sq);
                 sqToAttacks[sq.index()] = moves;
+                moves = moves & valids;
                 coefs[394] += a * moves.count();
                 break;
             default:
+                moves = moves & valids;
                 break;
         }
-        moves = moves & valids;
         if (colour == Color::WHITE) {
             score += (moves & ~otherSideMask).count();
             score += ((moves & otherSideMask).count() * OTHER_SIDE_MOBILITY_BONUS) * (1-eg);
@@ -345,7 +351,7 @@ int calculatePieceColourMobility(const Board& board, const PieceType& piece, con
         } else {
             score += (moves & otherSideMask).count();
             score += ((moves & ~otherSideMask).count() * OTHER_SIDE_MOBILITY_BONUS) * (1-eg);
-            coefs[396] -= (moves & otherSideMask).count();
+            coefs[396] -= (moves & ~otherSideMask).count();
         }
     }
     return score;
@@ -527,13 +533,13 @@ int evalBoard(chess::Board& board) {
 
     //GameResult result = board.isGameOver().second;
 
-    Movelist moves;
-    movegen::legalmoves(moves, board);
+    // Movelist moves;
+    // movegen::legalmoves(moves, board);
 
-    int score = gameOverScore(board, moves);
-    if (score != 0) {
-        return score;
-    }
+    // int score = gameOverScore(board, moves);
+    // if (score != 0) {
+    //     return score;
+    // }
     //Pure material
     int pMaterial = evalMaterial(board);
 
@@ -566,7 +572,11 @@ int evalBoard(chess::Board& board) {
     score += pawnScore;
 
     //Tempo stuff idk why this is like this in the CP wiki
+    if (board.sideToMove() == Color::WHITE) {
+        coefs[400]++;
+    } else {
+        coefs[400]--;
+    }
 
-
-    return score + TEMPO_BONUS;
+    return score;
 }
