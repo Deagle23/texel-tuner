@@ -3,7 +3,7 @@
 #include <array>
 #define TAPERED 1
 
-#include "./Eval.cpp"
+#include "./Eval.hpp"
 #include "./base.h"
 
 
@@ -48,8 +48,8 @@ static void printList(const parameters_t& param, const int& start, const int& si
 } 
 
 static void printParamList(const std::string name, const parameters_t& param, const int& i, const int& size=64) {
-    std::cout << name << " middlegame param: "; printList(param, i, size, 0);
-    std::cout << name << " endgame param: "; printList(param,i, size, 1);
+    std::cout << name << " middlegame param: \n"; printList(param, i, size, 0);
+    std::cout << name << " endgame param: \n"; printList(param,i, size, 1);
 }
 
 class EvalClass {
@@ -57,6 +57,20 @@ class EvalClass {
     public:
         constexpr static bool includes_additional_score = false;
         constexpr static bool supports_external_chess_eval = true;
+
+        // Dataset filtering & loading
+        constexpr static bool filter_in_check = true;
+        constexpr static bool enable_qsearch = false;
+        constexpr static int32_t data_load_print_interval = 100000;
+
+        // Tuning hyperparameters
+        constexpr static bool retune_from_zero = false;
+        constexpr static tune_t preferred_k = 0.0;
+        constexpr static tune_t initial_learning_rate = 1.0;
+        constexpr static int32_t max_epoch = 5000;
+        constexpr static bool adam_bias_correction = true;
+        constexpr static int32_t learning_rate_drop_interval = 1000;
+        constexpr static tune_t learning_rate_drop_ratio = 0.5;
 
         static parameters_t get_initial_parameters() {
             parameters_t params = parameters_t();

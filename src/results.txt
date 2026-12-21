@@ -1,0 +1,156 @@
+Pawn material middlegame param: 173
+Pawn material endgame param: 266
+Knight material middlegame param: 536
+Knight material endgame param: 474
+Bishop material middlegame param: 586
+Bishop material endgame param: 452
+Rook material middlegame param: 783
+Rook material endgame param: 758
+Queen material middlegame param: 1643
+Queen material endgame param: 1274
+Pawn PSQT middlegame param: 
+[0,0,0,0,0,0,0,0,
+-46,-1,-27,-32,-24,26,40,-40,
+-41,-14,-14,-8,0,16,24,-31,
+-49,-13,0,11,18,12,4,-52,
+-22,26,4,33,32,28,31,-33,
+20,55,75,66,126,113,72,-3,
+205,271,197,225,202,128,102,24,
+0,0,0,0,0,0,0,0,
+]
+Pawn PSQT endgame param: 
+[0,0,0,0,0,0,0,0,
+-33,-36,-38,-33,-29,-66,-65,-77,
+-58,-42,-73,-61,-75,-85,-74,-90,
+-31,-23,-63,-74,-77,-77,-50,-66,
+6,1,-13,-37,-54,-43,-20,-31,
+129,161,124,87,56,47,118,111,
+293,295,264,212,245,257,322,341,
+0,0,0,0,0,0,0,0,
+]
+Knight PSQT middlegame param: 
+[-92,46,6,35,51,28,47,4,
+29,12,60,75,80,85,39,39,
+27,52,71,96,101,91,85,37,
+46,75,97,87,106,91,95,49,
+55,93,96,136,108,162,94,100,
+8,125,115,141,181,192,158,86,
+-40,16,104,113,49,140,63,11,
+-221,-61,-5,-3,137,-97,0,-145,
+]
+Knight PSQT endgame param: 
+[9,-75,0,7,-9,0,-66,-92,
+-42,-1,25,29,27,-1,7,-69,
+4,48,55,79,66,27,0,2,
+8,39,92,124,98,93,53,1,
+22,45,100,101,101,71,49,-7,
+1,15,85,84,43,42,-1,-32,
+2,45,29,58,63,1,14,-48,
+-16,-17,49,9,-14,19,-76,-114,
+]
+Bishop PSQT middlegame param: 
+[0,42,39,24,30,29,-12,10,
+44,71,56,40,53,48,90,36,
+37,55,57,41,41,67,45,48,
+30,48,40,58,60,28,32,40,
+26,39,41,80,67,59,41,34,
+-7,67,44,55,43,86,63,20,
+-7,42,0,-19,56,42,54,-68,
+-14,15,-105,-37,-21,-41,7,11,
+]
+Bishop PSQT endgame param: 
+[6,16,13,23,18,12,23,6,
+12,-24,0,19,17,-2,-33,-13,
+21,10,12,21,26,-11,5,-2,
+28,19,34,31,6,24,10,23,
+29,27,28,7,11,13,10,29,
+46,4,15,8,3,-2,22,41,
+21,15,52,26,26,23,12,31,
+-2,-7,48,42,46,34,19,-8,
+]
+Rook PSQT middlegame param: 
+[56,63,81,86,82,69,26,42,
+21,47,55,67,71,68,54,-16,
+10,32,46,47,52,50,35,11,
+16,34,59,56,59,40,60,16,
+35,32,61,74,51,97,32,21,
+54,79,82,86,68,101,131,60,
+101,95,141,150,159,160,59,107,
+86,105,67,109,88,27,59,56,
+]
+Rook PSQT endgame param: 
+[155,156,149,130,123,131,167,136,
+165,155,159,147,126,146,140,178,
+173,173,154,147,130,143,153,150,
+176,170,162,149,139,140,129,152,
+187,185,193,168,180,160,173,190,
+201,195,189,175,176,173,162,184,
+197,201,185,164,138,164,208,189,
+207,193,217,182,194,226,209,211,
+]
+Queen PSQT middlegame param: 
+[244,233,248,261,233,206,199,160,
+199,232,255,247,259,248,222,244,
+207,232,222,231,227,235,243,242,
+220,183,222,209,226,226,230,235,
+182,187,186,187,226,236,231,226,
+199,189,204,211,242,311,276,301,
+180,157,209,237,190,283,229,286,
+178,208,203,202,310,304,324,269,
+]
+Queen PSQT endgame param: 
+[14,14,6,-31,67,60,105,115,
+105,31,21,41,43,74,39,27,
+137,51,121,86,93,136,160,165,
+110,218,112,183,108,142,202,179,
+226,183,167,191,163,161,225,227,
+147,198,134,232,191,126,163,136,
+167,218,223,207,290,157,180,156,
+154,209,261,227,143,156,72,195,
+]
+King PSQT middlegame param: 
+[-100,0,-16,-112,-49,-88,-13,-47,
+-60,-18,-46,-111,-83,-67,-21,-41,
+-37,-29,-36,-61,-63,-58,-41,-86,
+-121,11,-34,-71,-67,-63,-83,-135,
+-6,1,34,-9,-3,-18,-11,-128,
+68,78,112,45,83,145,157,-26,
+188,82,47,115,68,44,-32,-168,
+-132,182,157,80,-157,-101,33,-32,
+]
+King PSQT endgame param: 
+[-92,-100,-51,-6,-31,-6,-79,-100,
+-67,-62,-17,6,9,-8,-48,-58,
+-53,-43,-3,22,28,18,-15,-15,
+-20,-36,29,53,60,42,14,3,
+-26,17,24,50,46,57,34,26,
+-2,9,18,17,14,51,37,30,
+-77,-8,0,-9,2,53,43,58,
+-109,-108,-69,-51,23,57,-9,-7,
+]
+Pawn mobility middlegame param: -9
+Pawn mobility endgame param: -16
+Knight mobility middlegame param: 1
+Knight mobility endgame param: -4
+Bishop mobility middlegame param: 6
+Bishop mobility endgame param: 9
+Rook mobility middlegame param: 8
+Rook mobility endgame param: 3
+Queen mobility middlegame param: 2
+Queen mobility endgame param: 18
+King mobility middlegame param: 1
+King mobility endgame param: 13
+King sliding mobility middlegame param: -6
+King sliding mobility endgame param: -2
+Other side mobillity bonus middlegame param: 2
+Other side mobillity bonus endgame param: -5
+Passed pawn bonus middlegame param: 0
+Passed pawn bonus endgame param: 0
+Stacked pawns penalty middlegame param: -13
+Stacked pawns penalty endgame param: -22
+Center bonus middlegame param: 0
+Center bonus endgame param: 7
+Tempo bonus middlegame param: 32
+Tempo bonus endgame param: 34
+Contempt penalty middlegame param: 50
+Contempt penalty endgame param: 50

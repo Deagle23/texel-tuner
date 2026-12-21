@@ -183,6 +183,9 @@ int evalStackedPawns(const Board& board, uint64_t& whitePawns, uint64_t& blackPa
             if (pawns == 0) {continue;}
             //Note: we don't need to flip the board for black, as we're just counting the amount of pawns in a file
             count = countBits(pawns);
+            if (count <= 1) {
+                continue;
+            }
             score += (c == 0) ? count : -count;
             coefs[398] += (c == 0) ? count : -count;
         }
