@@ -5,6 +5,7 @@
 
 #include "./Eval.cpp"
 #include "./base.h"
+#include "sta"
 
 
 using namespace chess;
@@ -31,10 +32,31 @@ static void add2List(parameters_t& params, const int* l, const int* m, const int
     }
 }
 
+static void printParam(const std::string name, const parameters_t& param, const int& i) {
+    std::cout << name << " middlegame param: " << static_cast<int>(param[i][0]) << "\n";
+    std::cout << name << " endgame param: " << static_cast<int>(param[i][1]) << "\n";
+}
+
+static void printList(const double* l, const int& size) {
+    std::cout << "[";
+    for (int i=0;i<8;i++) {
+        for (int j=0;j<8;j++) {
+            std::cout << static_cast<int>(l[i * 8 + j]) << ",";
+        }
+        std::cout << "\n";
+    }
+    std::cout << "]\n"
+} 
+
+static void printParamList(const std::string name, const parameters_t& param, const int& i, const int& size) {
+    std::cout << name << " middlegame param: "; printList(&param[i][0], size);
+    std::cout << name << " endgame param: "; printList(&param[i][1], size);
+}
+
 class EvalClass {
 
     public:
-        constexpr static bool includes_additional_score = true;
+        constexpr static bool includes_additional_score = false;
         constexpr static bool supports_external_chess_eval = true;
 
         static parameters_t get_initial_parameters() {
@@ -79,8 +101,19 @@ class EvalClass {
 
             return params;
         };
-        static EvalResult get_fen_eval_result(const std::string& fen);
-        static EvalResult get_external_eval_result(const Board& board);
-        static void print_parameters(const parameters_t& parameters);
+        static EvalResult get_fen_eval_result(const std::string& fen) {
+            Board board = Board(fen);
+            return evalBoard(board);
+        }
+        static EvalResult get_external_eval_result(const Board& board) {
+            return evalBoard(board);
+        };
+
+        static void print_parameters(const parameters_t& parameters) {
+            printParam("Pawn material: ", parameters, 0);
+            printParam("Knight material: ", parameters, 1);
+            printParam("Bishop material: ", parameters, 2);
+            printParam("Rook material: ", parameters, 3);
+        }
 
 };

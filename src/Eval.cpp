@@ -9,8 +9,6 @@
 
 //install ./bin/UCIWrapper ../cutechess/bots/Newbot2
 
-coefficients_t coefs = coefficients_t(401);
-
 using namespace chess;
 using U64 = uint64_t;
 
@@ -129,7 +127,6 @@ const int KING_ENDGAME_TABLE[64] = {
 
 
 //Attack caches
-Bitboard sqToAttacks[64];
 
 
 const uint64_t fileBitmask = 0x0101010101010101;
@@ -175,7 +172,7 @@ int countBits(uint8_t& file) {
     return count;
 }
 
-int evalStackedPawns(const Board& board, uint64_t& whitePawns, uint64_t& blackPawns) {
+int evalStackedPawns(const Board& board, uint64_t& whitePawns, uint64_t& blackPawns, coefficients_t& coefs) {
     int score = 0;
     //Loop through every file
     for (int i=0;i<8;i++) {
@@ -193,7 +190,7 @@ int evalStackedPawns(const Board& board, uint64_t& whitePawns, uint64_t& blackPa
     return score * -STACKED_PENALTY;
 }
 
-int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns) {
+int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns, coefficients_t& coefs) {
     //Loop through every file
     int score = 0;
     for (int i=0;i<8;i++) {
@@ -216,7 +213,9 @@ int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns
                 pawns = pawns >> 1;
                 rank += 1;
             }
-            uint64_t frontMask = (0xFFFFFFFFFFFFFFFF << (rank * 8)) & (neighbouringBitmask | currentBitmask);
+            uint64_t frontMask = (a == 0) 
+            ? (0xFFFFFFFFFFFFFFFF << (rank * 8)) & (neighbouringBitmask | currentBitmask)
+            : (0xFFFFFFFFFFFFFFFF >> ((7 - rank) * 8)) & (neighbouringBitmask | currentBitmask);
             //If black then flip
             switch (a) {
                 case 0:
@@ -234,14 +233,14 @@ int evalPassedPawns(const Board& board, uint64_t whitePawns, uint64_t blackPawns
     return score;
 }
 
-int evalPawns(Board &board) {
+int evalPawns(const Board &board, coefficients_t& coefs) {
     int score = 0;
     uint64_t whitePawns = board.pieces(PieceType::PAWN, Color::WHITE).getBits();
     uint64_t blackPawns = board.pieces(PieceType::PAWN, Color::BLACK).getBits();
     //Passed pawn stuff
-    score = evalPassedPawns(board, whitePawns, blackPawns);
+    score = evalPassedPawns(board, whitePawns, blackPawns, coefs);
     //Stacked pawn stuff
-    score += evalStackedPawns(board, whitePawns, blackPawns);
+    score += evalStackedPawns(board, whitePawns, blackPawns, coefs);
 
     return score;
 
@@ -264,7 +263,7 @@ inline int mirror(int sq) {
     return sq ^ 56;
 }
 
-int returnPSQT(const Board& board, PieceType type, double egweight) {
+int returnPSQT(const Board& board, PieceType type, double egweight, coefficients_t& coefs) {
     int score = 0;
     Bitboard bb;
     bb = board.pieces(type, Color::WHITE);
@@ -291,7 +290,7 @@ int returnPSQT(const Board& board, PieceType type, double egweight) {
     return score;
 }
 
-int calculatePieceColourMobility(const Board& board, const PieceType& piece, const Color& colour, const double& eg) {
+int calculatePieceColourMobility(const Board& board, const PieceType& piece, const Color& colour, const double& eg, Bitboard* sqToAttacks, coefficients_t& coefs) {
     Bitboard pieceBoard = board.pieces(piece, colour);
     Bitboard occ = board.occ();
     Bitboard valids = ~board.us(colour);
@@ -357,10 +356,10 @@ int calculatePieceColourMobility(const Board& board, const PieceType& piece, con
     return score;
 }
 
-int calculatePieceMobility(const Board& board, double& eg, const PieceType& piece) {
+int calculatePieceMobility(const Board& board, double& eg, const PieceType& piece, Bitboard* sqToAttacks, coefficients_t& coefs) {
     double score = 0;
 
-    double white = calculatePieceColourMobility(board, piece, Color::WHITE, eg);
+    double white = calculatePieceColourMobility(board, piece, Color::WHITE, eg, sqToAttacks, coefs);
     //std::cout << "White: " << white << " ";
     switch (piece.internal()) {
         case PieceType::PAWN: score += white * (PAWN_MB[0] * (1-eg) + PAWN_MB[1] * eg); break;
@@ -372,7 +371,7 @@ int calculatePieceMobility(const Board& board, double& eg, const PieceType& piec
         default: break;
     }
     
-    double black = calculatePieceColourMobility(board, piece, Color::BLACK, eg);
+    double black = calculatePieceColourMobility(board, piece, Color::BLACK, eg, sqToAttacks, coefs);
     //std::cout << black << std::endl;
     switch (piece.internal()) {
         case PieceType::PAWN: score -= black * (PAWN_MB[0] * (1-eg) + PAWN_MB[1] * eg); break;
@@ -387,20 +386,20 @@ int calculatePieceMobility(const Board& board, double& eg, const PieceType& piec
     return score;
 }
 
-int calculateMobility(const Board& board, double& eg) {
+int calculateMobility(const Board& board, double& eg, Bitboard* sqToAttacks, coefficients_t& coefs) {
     double score = 0;
 
-    score += calculatePieceMobility(board, eg, PieceType::PAWN);
-    score += calculatePieceMobility(board, eg, PieceType::KNIGHT);
-    score += calculatePieceMobility(board, eg, PieceType::BISHOP);
-    score += calculatePieceMobility(board, eg, PieceType::ROOK);
-    score += calculatePieceMobility(board, eg, PieceType::QUEEN);
-    score += calculatePieceMobility(board, eg, PieceType::KING);
+    score += calculatePieceMobility(board, eg, PieceType::PAWN, sqToAttacks, coefs);
+    score += calculatePieceMobility(board, eg, PieceType::KNIGHT, sqToAttacks, coefs);
+    score += calculatePieceMobility(board, eg, PieceType::BISHOP, sqToAttacks, coefs);
+    score += calculatePieceMobility(board, eg, PieceType::ROOK, sqToAttacks, coefs);
+    score += calculatePieceMobility(board, eg, PieceType::QUEEN, sqToAttacks, coefs);
+    score += calculatePieceMobility(board, eg, PieceType::KING, sqToAttacks, coefs);
 
     return score;
 }
 
-int calculateKingSafety(const Board& board, const Color& colour) {
+int calculateKingSafety(const Board& board, const Color& colour, coefficients_t& coefs) {
     Bitboard occ = board.occ();
     Bitboard friends = board.us(colour);
     Square sq = board.pieces(PieceType::KING, colour).msb();
@@ -435,7 +434,7 @@ int getPieceValue(PieceType piece) {
     }
 }
 
-Bitboard getAttacks(const Board& board, const Square& sq, const PieceType& piece, const Color& colour) {
+Bitboard getAttacks(const Board& board, const Square& sq, const PieceType& piece, const Color& colour, Bitboard* sqToAttacks) {
     switch(piece.internal()) {
         case PieceType::PAWN:
             return attacks::pawn(colour, sq);
@@ -451,7 +450,7 @@ Bitboard getAttacks(const Board& board, const Square& sq, const PieceType& piece
     }
 }
 
-int getCenterEval(const Board& board) {
+int getCenterEval(const Board& board, Bitboard* sqToAttacks, coefficients_t& coefs) {
     int score = 0;
     U64 centerMask = 0x0000001818000000;
     // score += attacks::attackers(board, Color::WHITE, Square::SQ_E4).count() - attacks::attackers(board, Color::BLACK, Square::SQ_E4).count();
@@ -468,7 +467,7 @@ int getCenterEval(const Board& board) {
         Bitboard atk;
         while (bb) {
             Square sq = bb.pop();
-            atk = centerMask & getAttacks(board, sq, type, c);
+            atk = centerMask & getAttacks(board, sq, type, c, sqToAttacks);
             score += atk.count();
             coefs[399] += atk.count();
         }
@@ -480,7 +479,7 @@ int getCenterEval(const Board& board) {
         Bitboard atk;
         while (bb) {
             Square sq = bb.pop();
-            atk = centerMask & getAttacks(board, sq, type, c);
+            atk = centerMask & getAttacks(board, sq, type, c, sqToAttacks);
             score -= atk.count();
             coefs[399] -= atk.count();
         }
@@ -489,7 +488,7 @@ int getCenterEval(const Board& board) {
     return score;
 }
 
-int evalMaterial(Board& board) {
+int evalMaterial(const Board& board, coefficients_t& coefs) {
     int pMaterial = 0;
     pMaterial += (board.pieces(PieceType::PAWN, Color::WHITE).count() - board.pieces(PieceType::PAWN, Color::BLACK).count()) * PAWN_VALUE;
     pMaterial += (board.pieces(PieceType::KNIGHT, Color::WHITE).count() - board.pieces(PieceType::KNIGHT, Color::BLACK).count()) * KNIGHT_VALUE;
@@ -529,7 +528,7 @@ double getEgweight(const Board& board) {
     return endgameWeight;
 }
 
-int evalBoard(chess::Board& board) {
+EvalResult evalBoard(const chess::Board& board) {
 
     //GameResult result = board.isGameOver().second;
 
@@ -540,32 +539,38 @@ int evalBoard(chess::Board& board) {
     // if (score != 0) {
     //     return score;
     // }
+    coefficients_t coefs(401, 0);
+    Bitboard sqToAttacks[64] = {};
+
     //Pure material
-    int pMaterial = evalMaterial(board);
+    int score = 0;
+
+
+    int pMaterial = evalMaterial(board, coefs);
 
     double endgameWeight = getEgweight(board);
     
     //Material imbalance is worse further into the endgame
     score += pMaterial * (1.0 + endgameWeight * 0.5);
-    score += (1 - endgameWeight) * (calculateKingSafety(board, Color::WHITE) - calculateKingSafety(board, Color::BLACK));
+    score += (1 - endgameWeight) * (calculateKingSafety(board, Color::WHITE, coefs) - calculateKingSafety(board, Color::BLACK, coefs));
 
     //PSQT stuff
 
-    score += returnPSQT(board, PieceType::PAWN, endgameWeight);
-    score += returnPSQT(board, PieceType::KNIGHT, endgameWeight);
-    score += returnPSQT(board, PieceType::BISHOP, endgameWeight);
-    score += returnPSQT(board, PieceType::ROOK, endgameWeight);
-    score += returnPSQT(board, PieceType::QUEEN, endgameWeight);
-    score += returnPSQT(board, PieceType::KING, endgameWeight);
+    score += returnPSQT(board, PieceType::PAWN, endgameWeight, coefs);
+    score += returnPSQT(board, PieceType::KNIGHT, endgameWeight, coefs);
+    score += returnPSQT(board, PieceType::BISHOP, endgameWeight, coefs);
+    score += returnPSQT(board, PieceType::ROOK, endgameWeight, coefs);
+    score += returnPSQT(board, PieceType::QUEEN, endgameWeight, coefs);
+    score += returnPSQT(board, PieceType::KING, endgameWeight, coefs);
 
-    int mobility = calculateMobility(board, endgameWeight);
+    int mobility = calculateMobility(board, endgameWeight, sqToAttacks, coefs);
 
     score += mobility;
-    score += getCenterEval(board) * CENTRE_BONUS;
+    score += getCenterEval(board, sqToAttacks, coefs) * CENTRE_BONUS;
 
     //Calculate pawn thingies
     int pawnScore;
-    pawnScore = evalPawns(board);
+    pawnScore = evalPawns(board, coefs);
         
 
 
@@ -578,5 +583,10 @@ int evalBoard(chess::Board& board) {
         coefs[400]--;
     }
 
-    return score;
+    EvalResult result = EvalResult();
+    result.coefficients = coefs;
+    result.endgame_scale = endgameWeight;
+    result.score = score;
+
+    return result;
 }
