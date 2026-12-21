@@ -3,10 +3,9 @@
 #include <sys/types.h>
 #include <unordered_map>
 #define CHESS_NO_EXCEPTIONS
-#include "chess.hpp"
+#include "./external/chess.hpp"
 #include <iostream>
-#include "TT.hpp"
-#include "Utils.hpp"
+#include "./TT.hpp"
 
 //install ./bin/UCIWrapper ../cutechess/bots/Newbot2
 
