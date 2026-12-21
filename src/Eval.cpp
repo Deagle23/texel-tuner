@@ -298,29 +298,41 @@ int calculatePieceColourMobility(const Board& board, const PieceType& piece, con
     int score = 0;
     U64 otherSideMask = 0xFFFFFFFF00000000;
 
+    int a = (colour == Color::WHITE) ? 1 : -1;
+
     while (pieceBoard) {
         Square sq = pieceBoard.pop();
         Bitboard moves = 0;
         switch (piece.internal()) {
+            case PieceType::PAWN:
+                moves = attacks::pawn(colour, sq.index());
+                sqToAttacks[sq.index()] = moves;
+                coefs[389] += a;
+                break;
             case PieceType::KNIGHT:
                 moves = attacks::knight(sq);
                 sqToAttacks[sq.index()] = moves;
+                coefs[390] += a;
                 break;
             case PieceType::BISHOP:
                 moves = attacks::bishop(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                coefs[391] += a;
                 break;
             case PieceType::ROOK:
                 moves = attacks::rook(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                coefs[392] += a;
                 break;
             case PieceType::QUEEN:
                 moves = attacks::queen(sq, occ);
                 sqToAttacks[sq.index()] = moves;
+                coefs[393] += a;
                 break;
             case PieceType::KING:
                 moves = attacks::king(sq);
                 sqToAttacks[sq.index()] = moves;
+                coefs[394] += a;
                 break;
             default:
                 break;
@@ -329,9 +341,11 @@ int calculatePieceColourMobility(const Board& board, const PieceType& piece, con
         if (colour == Color::WHITE) {
             score += (moves & ~otherSideMask).count();
             score += ((moves & otherSideMask).count() * OTHER_SIDE_MOBILITY_BONUS) * (1-eg);
+            coefs[396] += (moves & otherSideMask).count() * (1-eg);
         } else {
             score += (moves & otherSideMask).count();
             score += ((moves & ~otherSideMask).count() * OTHER_SIDE_MOBILITY_BONUS) * (1-eg);
+            coefs[396] -= (moves & otherSideMask).count() * (1-eg);
         }
     }
     return score;
@@ -343,6 +357,7 @@ int calculatePieceMobility(const Board& board, double& eg, const PieceType& piec
     double white = calculatePieceColourMobility(board, piece, Color::WHITE, eg);
     //std::cout << "White: " << white << " ";
     switch (piece.internal()) {
+        case PieceType::PAWN: score += white * (PAWN_MB[0] * (1-eg) + PAWN_MB[1] * eg); break;
         case PieceType::KNIGHT: score += white * (KNIGHT_MB[0] * (1-eg) + KNIGHT_MB[1] * eg); break;
         case PieceType::BISHOP: score += white * (BISHOP_MB[0] * (1-eg) + BISHOP_MB[1] * eg); break;
         case PieceType::ROOK: score += white * (ROOK_MB[0] * (1-eg) + ROOK_MB[1] * eg); break;
@@ -354,6 +369,7 @@ int calculatePieceMobility(const Board& board, double& eg, const PieceType& piec
     double black = calculatePieceColourMobility(board, piece, Color::BLACK, eg);
     //std::cout << black << std::endl;
     switch (piece.internal()) {
+        case PieceType::PAWN: score -= black * (PAWN_MB[0] * (1-eg) + PAWN_MB[1] * eg); break;
         case PieceType::KNIGHT: score -= black * (KNIGHT_MB[0] * (1-eg) + KNIGHT_MB[1] * eg); break;
         case PieceType::BISHOP: score -= black * (BISHOP_MB[0] * (1-eg) + BISHOP_MB[1] * eg); break;
         case PieceType::ROOK: score -= black * (ROOK_MB[0] * (1-eg) + ROOK_MB[1] * eg); break;
@@ -368,6 +384,7 @@ int calculatePieceMobility(const Board& board, double& eg, const PieceType& piec
 int calculateMobility(const Board& board, double& eg) {
     double score = 0;
 
+    score += calculatePieceMobility(board, eg, PieceType::PAWN);
     score += calculatePieceMobility(board, eg, PieceType::KNIGHT);
     score += calculatePieceMobility(board, eg, PieceType::BISHOP);
     score += calculatePieceMobility(board, eg, PieceType::ROOK);
@@ -382,6 +399,7 @@ int calculateKingSafety(const Board& board, const Color& colour) {
     Bitboard friends = board.us(colour);
     Square sq = board.pieces(PieceType::KING, colour).msb();
     Bitboard attacks = attacks::queen(sq, occ) & ~friends;
+    coefs[395] += (colour == Color::WHITE) ? attacks.count() : -attacks.count();
     return attacks.count() * KING_SLIDING_MB;
 }
 
