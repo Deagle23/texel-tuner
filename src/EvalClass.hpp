@@ -5,7 +5,6 @@
 
 #include "./Eval.cpp"
 #include "./base.h"
-#include "sta"
 
 
 using namespace chess;
@@ -37,20 +36,20 @@ static void printParam(const std::string name, const parameters_t& param, const 
     std::cout << name << " endgame param: " << static_cast<int>(param[i][1]) << "\n";
 }
 
-static void printList(const double* l, const int& size) {
+static void printList(const parameters_t& param, const int& start, const int& size, const int& phase) {
     std::cout << "[";
     for (int i=0;i<8;i++) {
         for (int j=0;j<8;j++) {
-            std::cout << static_cast<int>(l[i * 8 + j]) << ",";
+            std::cout << static_cast<int>(param[start + i * 8 + j][phase]) << ",";
         }
         std::cout << "\n";
     }
-    std::cout << "]\n"
+    std::cout << "]\n";
 } 
 
-static void printParamList(const std::string name, const parameters_t& param, const int& i, const int& size) {
-    std::cout << name << " middlegame param: "; printList(&param[i][0], size);
-    std::cout << name << " endgame param: "; printList(&param[i][1], size);
+static void printParamList(const std::string name, const parameters_t& param, const int& i, const int& size=64) {
+    std::cout << name << " middlegame param: "; printList(param, i, size, 0);
+    std::cout << name << " endgame param: "; printList(param,i, size, 1);
 }
 
 class EvalClass {
@@ -92,7 +91,7 @@ class EvalClass {
 
             //Pawn eval
             pushBack(params, PASSED_PAWN_BONUS); //397
-            pushBack(params, STACKED_PENALTY); //398
+            pushBack(params, -STACKED_PENALTY); //398
 
             //Misc
             pushBack(params, CENTRE_BONUS); //399
@@ -110,10 +109,38 @@ class EvalClass {
         };
 
         static void print_parameters(const parameters_t& parameters) {
-            printParam("Pawn material: ", parameters, 0);
-            printParam("Knight material: ", parameters, 1);
-            printParam("Bishop material: ", parameters, 2);
-            printParam("Rook material: ", parameters, 3);
+            printParam("Pawn material", parameters, 0);
+            printParam("Knight material", parameters, 1);
+            printParam("Bishop material", parameters, 2);
+            printParam("Rook material", parameters, 3);
+            printParam("Queen material", parameters, 4);
+
+
+            printParamList("Pawn PSQT", parameters, 5);
+            printParamList("Knight PSQT", parameters, 69);
+            printParamList("Bishop PSQT", parameters, 133);
+            printParamList("Rook PSQT", parameters, 197);
+            printParamList("Queen PSQT", parameters, 261);
+            printParamList("King PSQT", parameters, 325);
+
+
+            printParam("Pawn mobility", parameters, 389);
+            printParam("Knight mobility", parameters, 390);
+            printParam("Bishop mobility", parameters, 391);
+            printParam("Rook mobility", parameters, 392);
+            printParam("Queen mobility", parameters, 393);
+            printParam("King mobility", parameters, 394);
+            printParam("King sliding mobility", parameters, 395);
+            printParam("Other side mobillity bonus", parameters, 396);
+
+            
+            printParam("Passed pawn bonus", parameters, 397);
+            printParam("Stacked pawns penalty", parameters, 398);
+
+
+            printParam("Center bonus", parameters, 399);
+            printParam("Tempo bonus", parameters, 400);
+            printParam("Contempt penalty", parameters, 401);
         }
 
 };

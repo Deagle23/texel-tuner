@@ -539,7 +539,7 @@ EvalResult evalBoard(const chess::Board& board) {
     // if (score != 0) {
     //     return score;
     // }
-    coefficients_t coefs(401, 0);
+    coefficients_t coefs(402, 0);
     Bitboard sqToAttacks[64] = {};
 
     //Pure material
